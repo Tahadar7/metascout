@@ -14,7 +14,9 @@ Built for an entrepreneurship course project by Muhammad Ali Naeem and team, fol
 
 ## Just want to look at it?
 
-Open **`MetaScout.html`** in Chrome, Edge or Firefox. It is a single offline file, so there is nothing to install.
+**Live demo:** https://tahadar7.github.io/metascout/
+
+Or open **`MetaScout.html`** in Chrome, Edge or Firefox. It is a single offline file, so there is nothing to install.
 
 ## Run it from source
 
@@ -38,7 +40,7 @@ Vite prints a local address (usually http://localhost:5173). Open it in your bro
 | `npm run preview` | Serve the built app locally |
 | `npm test` | Run the unit tests for the scoring logic |
 
-To refresh the shareable file after a build, copy `metascout/dist/index.html` over `MetaScout.html` in the repo root.
+To refresh the shareable file after a build, copy `metascout/dist/index.html` over both `MetaScout.html` and `docs/index.html` in the repo root. The `docs/` copy is what GitHub Pages serves.
 
 ### Handy URL flags
 
