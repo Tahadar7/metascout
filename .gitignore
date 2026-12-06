@@ -1,0 +1,21 @@
+# dependencies and build output
+node_modules/
+metascout/node_modules/
+metascout/dist/
+
+# internal planning notes (kept local, not published)
+PLAN.md
+
+# browser-test scratch files
+.playwright-mcp/
+
+# logs, env, editor and OS files
+*.log
+npm-debug.log*
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.local

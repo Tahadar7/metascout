@@ -1,0 +1,292 @@
+@import '@fontsource/big-shoulders-display/latin-700';
+@import '@fontsource/big-shoulders-display/latin-800';
+@import '@fontsource/big-shoulders-display/latin-900';
+@import '@fontsource/barlow-semi-condensed/latin-400';
+@import '@fontsource/barlow-semi-condensed/latin-500';
+@import '@fontsource/barlow-semi-condensed/latin-600';
+@import '@fontsource/barlow-semi-condensed/latin-700';
+@import '@fontsource/jetbrains-mono/latin-400';
+@import '@fontsource/jetbrains-mono/latin-500';
+@import '@fontsource/jetbrains-mono/latin-700';
+@import 'tailwindcss';
+
+/* ---------- Design tokens: THE DRAFT ROOM (PLAN §13) ---------- */
+@theme {
+  --color-ink: #0a0b0e;
+  --color-panel: #11131a;
+  --color-raised: #181b24;
+  --color-line: #262a36;
+  --color-bone: #ece8df;
+  --color-mute: #8a8f9e;
+  --color-signal: #c6ff3d;
+  --color-alert: #ff4d3d;
+  --color-caution: #ffb224;
+  --color-carry: #ff6a3d;
+  --color-support: #3df2b0;
+  --color-initiator: #8b6bff;
+  --color-flex: #5cc8ff;
+
+  --font-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --font-ui: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+:root {
+  --signal: #c6ff3d;
+  --cut: 18px;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+html.lenis, html.lenis body { height: auto; }
+body {
+  margin: 0;
+  background: var(--color-ink);
+  color: var(--color-bone);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+::selection { background: var(--signal); color: #0a0b0e; }
+/* Visible keyboard focus everywhere. !important beats the inline 'all: unset' on many buttons; the ring sits just inside the edge so clipped corners never hide it. */
+:focus-visible { outline: 2px solid var(--signal) !important; outline-offset: -3px !important; }
+
+/* thin scrollbar */
+* { scrollbar-width: thin; scrollbar-color: #2c3140 transparent; }
+
+/* ---------- Typography helpers ---------- */
+.f-display { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; letter-spacing: -0.01em; line-height: 0.9; }
+.f-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.label {
+  font-family: var(--font-ui); font-weight: 600; font-size: 12px;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-mute);
+}
+.idx { font-family: var(--font-mono); color: var(--signal); margin-right: 8px; }
+
+/* ---------- Shape language: 45-degree cuts ---------- */
+.cut {
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+}
+.cut-sm { --cut: 10px; }
+.cut-lg { --cut: 28px; }
+.cut-tl {
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut));
+}
+
+/* hairline-bordered clipped panel: outer = border colour, inner = fill */
+.panel {
+  background: var(--panel-border, var(--color-line));
+  padding: 1px;
+  position: relative;
+}
+.panel > .in {
+  background: var(--panel-fill, var(--color-panel));
+  clip-path: inherit;
+  height: 100%;
+  position: relative;
+}
+.panel.glass > .in {
+  background: color-mix(in srgb, var(--color-panel) 72%, transparent);
+  backdrop-filter: blur(14px) saturate(120%);
+  box-shadow: inset 0 1px 0 rgba(236, 232, 223, 0.08);
+}
+
+/* registration crosses on panel corners (technical-drawing feel) */
+.reg::before, .reg::after {
+  content: '+'; position: absolute; font-family: var(--font-mono); font-size: 12px;
+  color: var(--color-mute); opacity: 0.55; line-height: 1; pointer-events: none;
+}
+.reg::before { top: 6px; left: 8px; }
+.reg::after { bottom: 6px; right: 8px; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  --cut: 10px;
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.06em; font-size: 17px; line-height: 1;
+  padding: 13px 22px; cursor: pointer; border: 0;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  transition: transform 0.15s, filter 0.2s, background 0.2s;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--signal); color: #0a0b0e; }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ghost { background: var(--color-line); color: var(--color-bone); }
+.btn-ghost:hover { background: #333949; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(0.6); }
+.btn:active:not(:disabled) { transform: translateY(1px) scale(0.99); }
+
+/* ---------- Atmosphere ---------- */
+.fx-clip { position: fixed; inset: 0; overflow: hidden; pointer-events: none; contain: paint; }
+.bg-grid {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+}
+.bg-grid::before { /* perspective floor grid, fades toward the horizon */
+  content: ''; position: absolute; left: -50%; right: -50%; bottom: -10%; height: 70%;
+  background-image:
+    linear-gradient(to right, rgba(198, 255, 61, 0.10) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(198, 255, 61, 0.10) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(520px) rotateX(62deg);
+  transform-origin: 50% 100%;
+  mask-image: linear-gradient(to top, #000 0%, transparent 85%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 85%);
+  animation: gridMove 8s linear infinite;
+}
+@keyframes gridMove { to { background-position: 0 64px; } }
+.bg-grid::after { /* vignette + top glow */
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(198, 255, 61, 0.06), transparent 70%),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+.grain {
+  position: absolute; inset: -50%; pointer-events: none; opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1.2s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); } 60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); } 100% { transform: translate(0, 0); }
+}
+.sweep {
+  position: absolute; left: 0; right: 0; top: 0; height: 160px; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgba(198, 255, 61, 0.045), transparent);
+  animation: sweep 9s linear infinite;
+}
+@keyframes sweep { from { transform: translateY(-160px); } to { transform: translateY(100vh); } }
+#root { width: 100%; overflow-x: clip; }
+
+/* ---------- Ticker ---------- */
+.ticker-track { display: flex; width: max-content; animation: ticker 38s linear infinite; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+
+/* ---------- Scout card sheen (follows cursor via --mx/--my) ---------- */
+.sheen {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.25s;
+  background:
+    radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.22), transparent 38%),
+    linear-gradient(115deg, transparent 30%, rgba(198, 255, 61, 0.10) 45%, rgba(92, 200, 255, 0.10) 55%, transparent 70%);
+  mix-blend-mode: screen;
+}
+.tilt:hover .sheen { opacity: 1; }
+
+/* ---------- Normal cursors: arrow by default, hand on anything clickable ---------- */
+button:not(:disabled), select, [role='button'], [role='radio'], [role='tab'], summary, input[type='checkbox'], input[type='range'], label { cursor: pointer; }
+button:disabled, .btn:disabled { cursor: not-allowed; }
+input[type='text'], input:not([type]) { cursor: text; }
+
+/* ---------- Print: the report becomes a clean white A4 page ---------- */
+@page { size: A4; margin: 0; }
+@media print {
+  html, body { background: #fff !important; }
+  .no-print, .grain, .sweep, .bg-grid { display: none !important; }
+  .print-root { position: static !important; }
+  .a4 { box-shadow: none !important; margin: 0 !important; width: 210mm !important; max-width: none !important; min-height: 297mm !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  main { padding: 0 !important; max-width: none !important; }
+  body { overflow: visible; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .grain, .sweep { display: none; }
+  .bg-grid::before, .ticker-track { animation: none; }
+  * { scroll-behavior: auto !important; }
+}
+
+/* ---------- Range sliders ---------- */
+input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; cursor: pointer; }
+input[type='range']::-webkit-slider-runnable-track { height: 4px; background: var(--color-line); }
+input[type='range']::-moz-range-track { height: 4px; background: var(--color-line); }
+input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; background: var(--signal); transform: rotate(45deg); border: 0; }
+input[type='range']::-moz-range-thumb { width: 12px; height: 12px; background: var(--signal); border: 0; border-radius: 0; transform: rotate(45deg); }
+select option { background: #181b24; color: #ece8df; }
+
+
+/* guided demo: on desktop it is a slim strip inside the header, so page content starts below it and is never covered */
+.tour-card { position: static; background: #0d0f14; border-top: 1px solid rgba(198, 255, 61, 0.5); overflow: hidden; }
+.tour-body { display: flex; align-items: center; gap: 22px; padding: 10px 24px; }
+.tour-meta { width: 190px; flex: none; }
+.tour-text { flex: 1; min-width: 0; }
+.tour-actions { width: 230px; flex: none; }
+
+/* ======================= MOBILE AND TABLET (PLAN 14.1b) ======================= */
+html, body { max-width: 100%; overflow-x: clip; }
+
+/* below Tailwind's md breakpoint (768px): phone layout */
+@media (max-width: 767px) {
+  /* backdrop-filter would trap the fixed bottom nav inside the header */
+  header { backdrop-filter: none !important; background: rgba(10, 11, 14, 0.98) !important; }
+  .logo-sub { display: none; }
+  .logo-word { font-size: 21px !important; }
+  .vs-btn { padding: 9px 9px !important; }
+  .topbar-row { padding: 8px 14px !important; min-height: 56px !important; gap: 10px !important; }
+  /* tabs move to a fixed bottom bar, easy to reach with a thumb */
+  .nav-tabs {
+    position: fixed !important; left: 0; right: 0; bottom: 0; z-index: 60; margin: 0 !important;
+    background: rgba(10, 11, 14, 0.96); backdrop-filter: blur(12px); border-top: 1px solid var(--color-line);
+    overflow-x: auto; justify-content: flex-start !important; padding: 0 6px calc(env(safe-area-inset-bottom, 0px));
+  }
+  .nav-tabs { border-top: 1px solid var(--color-line) !important; margin: 0 !important; padding-left: 6px !important; padding-right: 6px !important; }
+  .nav-tabs { scrollbar-width: none; } .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tabs button { padding: 15px 12px !important; font-size: 15px !important; min-height: 48px; flex: 0 0 auto; }
+  .main-pad { padding: 20px 14px 96px !important; }
+  .rep-cols { grid-template-columns: 1fr !important; }
+  .a4 { padding: 22px 18px 60px !important; }
+  .btn { padding: 12px 16px; min-height: 44px; }
+  .roster-dock { bottom: 64px !important; }
+  .compare-tray { bottom: calc(64px + var(--lift, 0px)) !important; }
+    /* guided demo: a bottom card on phones */
+  .tour-card { position: fixed; left: 10px; right: 10px; bottom: 62px; z-index: 85; background: #0d0f14; border: 1px solid var(--signal); box-shadow: 0 20px 60px rgba(0,0,0,0.65); }
+  .tour-body { padding: 12px 14px; display: grid; gap: 10px; }
+  body.tour-open .roster-dock, body.tour-open .compare-tray { display: none !important; }
+}
+@media (hover: none) { aside[aria-hidden='true'] { display: none !important; } }
+
+/* ---------- Drag and drop + list view ---------- */
+body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
+.slot-pulse { animation: slotPulse 1.1s ease-in-out infinite; }
+@keyframes slotPulse { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: 0.25; } }
+.row-in { animation: rowIn 0.35s ease-out both; }
+@keyframes rowIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+tbody tr:hover { background: rgba(236, 232, 223, 0.04); }
+@media (prefers-reduced-motion: reduce) { .slot-pulse, .row-in { animation: none; } }
+
+/* list view on phones: tighter cells so all four columns fit with no sideways scroll */
+.add-short { display: none; }
+@media (max-width: 639px) {
+  .plist td { padding: 8px 6px !important; }
+  .plist th button { padding: 10px 6px !important; }
+  .plist .col-cons { min-width: 62px !important; }
+  .plist .col-act { width: 52px !important; }
+  .plist .add-full { display: none; }
+  .plist .add-short { display: inline; font-size: 20px; }
+  .plist .col-act .btn { padding: 6px 10px !important; min-width: 40px; }
+  .plist-name { font-size: 19px !important; }
+  .plist td:first-child { white-space: normal !important; min-width: 0; max-width: 128px; }
+  .plist .col-cons { min-width: 52px !important; }
+}
+
+/* very small phones (under 380px wide) */
+@media (max-width: 379px) {
+  .plist td { padding: 8px 4px !important; }
+  .plist th button { padding: 10px 4px !important; }
+  .plist td:first-child { max-width: 96px; }
+  .plist-name { font-size: 17px !important; }
+  .plist .col-cons { min-width: 44px !important; }
+  .plist .col-act { width: 44px !important; }
+  .plist .col-act .btn { padding: 6px 8px !important; min-width: 36px; }
+}
+
+/* ---------- Toasts (sonner, unstyled) ---------- */
+.ms-toast { display: flex; align-items: center; gap: 14px; width: var(--width, 356px); max-width: calc(100vw - 16px); box-sizing: border-box; background: #11131A; border: 1px solid #262A36; border-left: 5px solid #C6FF3D; padding: 10px 14px 10px 16px; box-shadow: 0 12px 40px rgba(0,0,0,0.55); color: #ECE8DF; font-family: var(--font-body, inherit); font-weight: 600; font-size: 16px; line-height: 1.25; }
+.ms-toast.ms-warn { border-left-color: #FFB224; }
+.ms-toast.ms-bad { border-left-color: #FF4D3D; }
+.ms-toast.ms-info { border-left-color: #5CC8FF; }
+.ms-toast-title { flex: 1; min-width: 0; }
+.ms-toast-action { all: unset; cursor: pointer; margin-left: auto; padding: 6px 4px; color: #C6FF3D; font-family: var(--font-display, inherit); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; font-size: 16px; }
+@media print { [data-sonner-toaster] { display: none !important; } }
